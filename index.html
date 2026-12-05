@@ -173,6 +173,7 @@ const FIXES = {
     title: 'How to get Mod',
     chip: ['open', 'mod applications'],
     info: 'Moderator applications are not currently open. To find out when they open, follow the <a href="https://discord.com/channels/1358178760691679333/1423697115548225590" target="_blank" rel="noopener">Announcements</a> or check the <a href="https://lethalape-apply.monkedevltd.workers.dev/" target="_blank" rel="noopener">Website</a>.',
+    note: 'Never ask for moderator — asking for it can get you timed out. Wait for the applications to open instead.',
   },
   link: {
     title: 'How do I link my game to Discord?',
@@ -201,7 +202,7 @@ function stepHTML(s, i){
 function fixView(key){
   const f = FIXES[key];
   const body = f.info
-    ? `<section class="section"><div class="box"><p class="dim">${f.info}</p></div></section>`
+    ? `<section class="section"><div class="box"><p class="dim">${f.info}</p>${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}</div></section>`
     : `
   <section class="section">
     <h2>What's happening</h2>
@@ -327,5 +328,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6540d451dbd11e7',t:'MTc5NjQ4NDIwNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6540d451dbd11e7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6557a7a3b5ec75c',t:'MTc5NjQ5OTE2Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6557a7a3b5ec75c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
