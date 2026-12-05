@@ -117,6 +117,8 @@ a { color: inherit; }
 .shot { display: grid; gap: 10px; }
 .shot img { width: 100%; max-width: 460px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--well); }
 .shot figcaption { font-size: 12px; color: var(--faint); }
+.box a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.box a:hover { color: var(--red-hi); text-decoration-color: var(--red); }
 
 /* expandable fix steps */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -175,6 +177,16 @@ const FIXES = {
       { t: 'Restart the app', d: 'Close Lethal Ape completely and open it again so the new permission setting is applied.' },
     ],
   },
+  unban: {
+    title: 'How to get Unbanned',
+    chip: ['open', 'ban appeals'],
+    info: 'If you were banned and believe it was a mistake, you can appeal it. Create a ticket in the <a href="https://discord.com/channels/1358178760691679333/1576342629497573487/1576362028258431211" target="_blank" rel="noopener">Support tickets</a> channel on the Lethal Ape Discord and explain your case. A moderator will review it and respond there.',
+  },
+  mod: {
+    title: 'How to get Mod',
+    chip: ['open', 'mod applications'],
+    info: 'Moderator applications are not currently open. To find out when they open, follow the <a href="https://lethalape-apply.monkedevltd.workers.dev/" target="_blank" rel="noopener">Announcements</a> or check the <a href="https://lethalape-apply.monkedevltd.workers.dev/" target="_blank" rel="noopener">Website</a>.',
+  },
 };
 
 function stepHTML(s, i){
@@ -190,24 +202,25 @@ function stepHTML(s, i){
 
 function fixView(key){
   const f = FIXES[key];
-  const img = key === 'auth'
-    ? `<figure class="shot"><img src="${AUTH_IMG}" alt="The authentication failed error screen in the Lethal Ape lobby"><figcaption>The error screen.</figcaption></figure>`
-    : '';
+  const body = f.info
+    ? `<section class="section"><div class="box"><p class="dim">${f.info}</p></div></section>`
+    : `
+  <section class="section">
+    <h2>What's happening</h2>
+    ${key === 'auth' ? `<figure class="shot"><img src="${AUTH_IMG}" alt="The authentication failed error screen in the Lethal Ape lobby"><figcaption>The error screen.</figcaption></figure>` : ''}
+    <div class="box"${key === 'auth' ? ' style="margin-top:12px"' : ''}><p class="dim">${f.what}</p></div>
+  </section>
+  <section class="section">
+    <h2>How to fix:</h2>
+    <ol class="steps">${f.steps.map(stepHTML).join('')}</ol>
+  </section>`;
   return `
   <section class="hero">
     <div class="label"><a class="dim" href="#/">&larr; Helper</a></div>
     <h1>${f.title}</h1>
     <span class="state ${f.chip[0]}">${f.chip[1]}</span>
   </section>
-  <section class="section">
-    <h2>What's happening</h2>
-    ${img}
-    <div class="box"${key === 'auth' ? ' style="margin-top:12px"' : ''}><p class="dim">${f.what}</p></div>
-  </section>
-  <section class="section">
-    <h2>How to fix:</h2>
-    <ol class="steps">${f.steps.map(stepHTML).join('')}</ol>
-  </section>
+  ${body}
   <p><a class="btn" href="#/">Back to all problems</a></p>`;
 }
 
@@ -233,6 +246,20 @@ function homeView(){
       <p>the game repeatedly asks for microphone access and the screen flickers because of it. resetting the microphone permission stops the loop.</p>
       <div class="spacer"></div>
       <a class="btn primary" href="#/flicker">Open</a>
+    </article>
+    <article class="card">
+      <span class="state open">Ban appeals</span>
+      <h2>How to get Unbanned</h2>
+      <p>banned and think it was a mistake? the appeal goes through a support ticket on the discord — here's how it works.</p>
+      <div class="spacer"></div>
+      <a class="btn primary" href="#/unban">Open</a>
+    </article>
+    <article class="card">
+      <span class="state open">Mod applications</span>
+      <h2>How to get Mod</h2>
+      <p>moderator applications aren't open right now. here's where to watch so you catch them the moment they open.</p>
+      <div class="spacer"></div>
+      <a class="btn primary" href="#/mod">Open</a>
     </article>
     <article class="card mystery">
       <span class="state closed">Closed</span>
@@ -277,6 +304,8 @@ function render(){
   if (h === '#/' || h === '#') content = homeView();
   else if (h === '#/auth') content = fixView('auth');
   else if (h === '#/flicker') content = fixView('flicker');
+  else if (h === '#/unban') content = fixView('unban');
+  else if (h === '#/mod') content = fixView('mod');
   else content = notFoundView();
   document.getElementById('app').innerHTML = frame(content);
   document.querySelectorAll('.step-head').forEach(b => {
@@ -292,5 +321,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65365d65c0e2c59',t:'MTc5NjQ3NzM0Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65365d65c0e2c59',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65388b8693fefc1',t:'MTc5NjQ3ODc3NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65388b8693fefc1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
