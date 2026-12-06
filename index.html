@@ -175,6 +175,11 @@ const FIXES = {
     info: 'Moderator applications are not currently open. To find out when they open, follow the <a href="https://discord.com/channels/1358178760691679333/1423697115548225590" target="_blank" rel="noopener">Announcements</a> or check the <a href="https://lethalape-apply.monkedevltd.workers.dev/" target="_blank" rel="noopener">Website</a>.',
     note: 'Never ask for moderator — asking for it can get you timed out. Wait for the applications to open instead.',
   },
+  monsters: {
+    title: 'How do I get Monsters?',
+    chip: ['open', 'in game'],
+    info: 'The monsters are in the <b>BTM (Be The Monster)</b> gamemode. When you spawn in, turn slightly right and walk into that room. You will see a black wall — jump through it and you are done. Once you are through, turn left and you can try out the monsters.',
+  },
   report: {
     title: 'Report / Bug / Suggestions',
     chip: ['open', 'community'],
@@ -279,6 +284,13 @@ function homeView(){
       <div class="spacer"></div>
       <a class="btn primary" href="#/report">Open</a>
     </article>
+    <article class="card">
+      <span class="state open">In game</span>
+      <h2>How do I get Monsters?</h2>
+      <p>the monsters hide behind a black wall in BTM (Be The Monster) — here's exactly where to go once you spawn in.</p>
+      <div class="spacer"></div>
+      <a class="btn primary" href="#/monsters">Open</a>
+    </article>
     <article class="card mystery">
       <span class="state closed">Closed</span>
       <h2>???</h2>
@@ -324,6 +336,7 @@ function render(){
   else if (h === '#/flicker') content = fixView('flicker');
   else if (h === '#/unban') content = fixView('unban');
   else if (h === '#/mod') content = fixView('mod');
+  else if (h === '#/monsters') content = fixView('monsters');
   else if (h === '#/report') content = fixView('report');
   else if (h === '#/link') content = fixView('link');
   else content = notFoundView();
@@ -341,5 +354,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65611fa799d1dd9',t:'MTc5NjUwNTM2OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65611fa799d1dd9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a659dcbce98cfea1',t:'MTc5NjU0NTEzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a659dcbce98cfea1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
