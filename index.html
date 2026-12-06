@@ -78,6 +78,8 @@ a { color: inherit; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .wordmark .cursor { animation: none; } }
 .site-tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.site-tools { display: flex; align-items: center; gap: 12px; }
+.music-btn.off { opacity: .45; }
 
 .hero { margin-bottom: 28px; }
 .hero h1 { margin: 8px 0 10px; font-size: clamp(24px, 5vw, 32px); line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
@@ -283,6 +285,9 @@ const QUIZ = [
   { q: "What's the new Christmas monster called?", a: ['Krampus', 'Santa Monke', 'Frostbite', 'Elf Ape'] },
   { q: 'Do you like to play Lethal Ape?', a: ['True', 'False'], tf: true },
   { q: 'What does L.A. stand for?', a: ['Lethal Ape', 'Large Ape', 'Little Ape', 'Lethal Atom'] },
+  { q: 'What platform is Lethal Ape available on?', a: ['Meta Quest', 'Steam VR', 'PlayStation VR', 'Pico 4'] },
+  { q: 'What type of game is Lethal Ape?', a: ['Horror', 'Racing', 'Puzzle', 'Sports'] },
+  { q: 'What is the official game website?', a: ['lethalape.com', 'lethal-ape.com', 'lethalape.net', 'lethalape.io'] },
 ];
 
 function shuffle(arr){
@@ -299,11 +304,11 @@ function quizView(){
   <section class="hero">
     <div class="label"><a class="dim" href="#/">&larr; Helper</a></div>
     <h1>Lethal Ape Quiz</h1>
-    <span class="state open">Quiz &middot; 6 questions</span>
+    <span class="state open">Quiz &middot; ${QUIZ.length} questions</span>
   </section>
   <section class="section">
     <figure class="shot"><img src="${QUIZ_IMG}" alt="The Lethal Ape logo"><figcaption>The game.</figcaption></figure>
-    <div class="box" style="margin-top:12px"><p class="dim">How much do you know about Lethal Ape? Six questions, your score at the end. The quiz runs fullscreen — press start when you're ready.</p></div>
+    <div class="box" style="margin-top:12px"><p class="dim">How much do you know about Lethal Ape? Nine questions, your score at the end. The quiz runs fullscreen — press start when you're ready.</p></div>
   </section>
   <p><button class="btn primary" id="start-quiz" type="button">Start</button></p>`;
 }
@@ -335,7 +340,7 @@ function startQuiz(){
     }));
   };
   const showEnd = () => {
-    const line = score === QUIZ.length ? 'flawless. you know your ape.' : score >= 4 ? 'solid. almost flawless.' : score >= 2 ? 'halfway there.' : 'go play some more and come back.';
+    const line = score === QUIZ.length ? 'flawless. you know your ape.' : score >= 6 ? 'solid. almost flawless.' : score >= 3 ? 'halfway there.' : 'go play some more and come back.';
     layer.innerHTML = `<button class="btn ghost small quiz-quit" type="button">quit</button>
       <div class="quiz-top"><div class="label">Quiz complete</div><h2>${score} / ${QUIZ.length}</h2><p class="dim">${line}</p></div>
       <div class="quiz-answers"><button class="btn primary" id="quiz-again" type="button">Try again</button><button class="btn" id="quiz-exit" type="button">Exit</button></div>`;
@@ -356,6 +361,45 @@ function startQuiz(){
   };
   setTimeout(tick, 800);
 }
+
+const BGM_SRC = '';
+let bgm = null, bgmOk = true, bgmOn = true;
+try { bgmOn = localStorage.getItem('la.bgm') !== 'off'; } catch {}
+function ensureBgm(){
+  if (bgm || !bgmOk) return;
+  try {
+    bgm = new Audio(BGM_SRC || 'background-music.mp3');
+    bgm.loop = true;
+    bgm.volume = .35;
+    bgm.addEventListener('error', () => { bgmOk = false; syncMusicBtn(); });
+  } catch { bgmOk = false; }
+}
+function tryStartBgm(){
+  if (!bgmOk || !bgmOn) return;
+  ensureBgm();
+  if (!bgm) return;
+  const p = bgm.play();
+  if (p && p.catch) p.catch(() => {});
+}
+function syncMusicBtn(){
+  const b = document.getElementById('music-btn');
+  if (!b) return;
+  if (!bgmOk){ b.hidden = true; return; }
+  b.classList.toggle('off', !bgmOn);
+  b.setAttribute('aria-pressed', bgmOn ? 'true' : 'false');
+  b.title = bgmOn ? 'music: on' : 'music: off';
+}
+function toggleBgm(){
+  bgmOn = !bgmOn;
+  try { localStorage.setItem('la.bgm', bgmOn ? 'on' : 'off'); } catch {}
+  if (bgmOn) tryStartBgm();
+  else if (bgm) bgm.pause();
+  syncMusicBtn();
+}
+document.addEventListener('click', e => {
+  if (e.target && e.target.closest && e.target.closest('#music-btn')) return;
+  tryStartBgm();
+});
 
 function homeView(){
   const groups = [
@@ -443,7 +487,7 @@ function homeView(){
         <img class="card-img" src="${QUIZ_IMG}" alt="The Lethal Ape logo">
         <span class="state closed">Not open</span>
         <h2>Lethal Ape Quiz</h2>
-        <p>think you know lethal ape? six questions, fullscreen, score at the end.</p>
+        <p>think you know lethal ape? nine questions, fullscreen, score at the end.</p>
         <div class="spacer"></div>
         <a class="btn" href="#/quiz">Take Quiz</a>
       </article>`],
@@ -474,7 +518,10 @@ function frame(content){
       <a class="home" href="#/" aria-label="Lethal Ape Helper home">
         <span class="wordmark">LETHAL APE HELPER<i class="cursor" aria-hidden="true"></i></span>
       </a>
-      <span class="site-tag">troubleshooting</span>
+      <span class="site-tools">
+        <button class="btn ghost small music-btn" id="music-btn" type="button" aria-pressed="true" title="music: on">&#9834; music</button>
+        <span class="site-tag">troubleshooting</span>
+      </span>
     </header>
     <main>${content}</main>
     <footer class="site-foot">
@@ -504,6 +551,9 @@ function render(){
   if (qLayer) qLayer.remove();
   const startBtn = document.getElementById('start-quiz');
   if (startBtn) startBtn.addEventListener('click', startQuiz);
+  const musicBtn = document.getElementById('music-btn');
+  if (musicBtn && !musicBtn.dataset.wired){ musicBtn.dataset.wired = '1'; musicBtn.addEventListener('click', toggleBgm); }
+  syncMusicBtn();
   document.querySelectorAll('.step-head').forEach(b => {
     b.addEventListener('click', () => {
       const st = b.closest('.step');
@@ -517,5 +567,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65ac6fceb0b25cf',t:'MTc5NjU1NDcyNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65ac6fceb0b25cf',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65aee146840ad29',t:'MTc5NjU1NjMyNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65aee146840ad29',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
