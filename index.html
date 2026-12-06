@@ -84,7 +84,10 @@ a { color: inherit; }
 .hero p { margin: 0; color: var(--dim); max-width: 60ch; }
 .hero .state { margin-left: 6px; }
 
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 36px; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card-group { margin-bottom: 36px; }
+.card-group:last-of-type { margin-bottom: 0; }
+.cat { margin: 0 0 14px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
 @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
 .card {
   display: flex; flex-direction: column; gap: 12px; padding: 22px; min-height: 230px;
@@ -234,71 +237,76 @@ function fixView(key){
 }
 
 function homeView(){
+  const groups = [
+    ['Common fixes', `
+      <article class="card">
+        <img class="card-img" src="${AUTH_IMG}" alt="The authentication failed error screen">
+        <span class="state open">Fix ready · most common</span>
+        <h2>Authentication Failed</h2>
+        <p>the app cannot sign you in to the game servers. follow the checklist in order — most people are back in after the first two steps.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/auth">Open</a>
+      </article>
+      <article class="card">
+        <span class="state open">Fix ready · known bug</span>
+        <h2>Flickering when Playing</h2>
+        <p>the game repeatedly asks for microphone access and the screen flickers because of it. resetting the microphone permission stops the loop.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/flicker">Open</a>
+      </article>`],
+    ['Discord', `
+      <article class="card">
+        <span class="state open">Ban appeals</span>
+        <h2>How to get Unbanned</h2>
+        <p>banned and think it was a mistake? the appeal goes through a support ticket on the discord — here's how it works.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/unban">Open</a>
+      </article>
+      <article class="card">
+        <span class="state open">Mod applications</span>
+        <h2>How to get Mod</h2>
+        <p>moderator applications aren't open right now. here's where to watch so you catch them the moment they open.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/mod">Open</a>
+      </article>
+      <article class="card">
+        <span class="state open">Community</span>
+        <h2>Report / Bug / Suggestions</h2>
+        <p>report a player, tell us about a bug, or share an idea — each one has its own channel on the discord.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/report">Open</a>
+      </article>`],
+    ['In game', `
+      <article class="card">
+        <span class="state open">Account linking</span>
+        <h2>How do I link my game to Discord?</h2>
+        <p>connect the game to your discord account with /link — and grab the discord hat while you're at it.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/link">Open</a>
+      </article>`],
+    ['Beginner', `
+      <article class="card">
+        <span class="state open">In game</span>
+        <h2>How do I get Monsters?</h2>
+        <p>the monsters hide behind a black wall in BTM (Be The Monster) — here's exactly where to go once you spawn in.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/monsters">Open</a>
+      </article>
+      <article class="card mystery">
+        <span class="state closed">Closed</span>
+        <h2>???</h2>
+        <p>additional guides will be added here.</p>
+        <div class="spacer"></div>
+        <span class="btn" aria-disabled="true">Closed</span>
+      </article>`],
+  ];
   return `
   <section class="hero">
     <div class="label">Helper</div>
     <h1>Troubleshooting guides.</h1>
     <p>step-by-step fixes for the most common Lethal Ape problems. choose the problem you are seeing and follow the steps in order.</p>
   </section>
-  <div class="cards">
-    <article class="card">
-      <img class="card-img" src="${AUTH_IMG}" alt="The authentication failed error screen">
-      <span class="state open">Fix ready · most common</span>
-      <h2>Authentication Failed</h2>
-      <p>the app cannot sign you in to the game servers. follow the checklist in order — most people are back in after the first two steps.</p>
-      <div class="spacer"></div>
-      <a class="btn primary" href="#/auth">Open</a>
-    </article>
-    <article class="card">
-      <span class="state open">Fix ready · known bug</span>
-      <h2>Flickering when Playing</h2>
-      <p>the game repeatedly asks for microphone access and the screen flickers because of it. resetting the microphone permission stops the loop.</p>
-      <div class="spacer"></div>
-      <a class="btn primary" href="#/flicker">Open</a>
-    </article>
-    <article class="card">
-      <span class="state open">Ban appeals</span>
-      <h2>How to get Unbanned</h2>
-      <p>banned and think it was a mistake? the appeal goes through a support ticket on the discord — here's how it works.</p>
-      <div class="spacer"></div>
-      <a class="btn primary" href="#/unban">Open</a>
-    </article>
-    <article class="card">
-      <span class="state open">Mod applications</span>
-      <h2>How to get Mod</h2>
-      <p>moderator applications aren't open right now. here's where to watch so you catch them the moment they open.</p>
-      <div class="spacer"></div>
-      <a class="btn primary" href="#/mod">Open</a>
-    </article>
-    <article class="card">
-      <span class="state open">Account linking</span>
-      <h2>How do I link my game to Discord?</h2>
-      <p>connect the game to your discord account with /link — and grab the discord hat while you're at it.</p>
-      <div class="spacer"></div>
-      <a class="btn primary" href="#/link">Open</a>
-    </article>
-    <article class="card">
-      <span class="state open">Community</span>
-      <h2>Report / Bug / Suggestions</h2>
-      <p>report a player, tell us about a bug, or share an idea — each one has its own channel on the discord.</p>
-      <div class="spacer"></div>
-      <a class="btn primary" href="#/report">Open</a>
-    </article>
-    <article class="card">
-      <span class="state open">In game</span>
-      <h2>How do I get Monsters?</h2>
-      <p>the monsters hide behind a black wall in BTM (Be The Monster) — here's exactly where to go once you spawn in.</p>
-      <div class="spacer"></div>
-      <a class="btn primary" href="#/monsters">Open</a>
-    </article>
-    <article class="card mystery">
-      <span class="state closed">Closed</span>
-      <h2>???</h2>
-      <p>additional guides will be added here.</p>
-      <div class="spacer"></div>
-      <span class="btn" aria-disabled="true">Closed</span>
-    </article>
-  </div>`;
+  ${groups.map(([title, cards]) => `<section class="card-group"><h2 class="cat">⇩ ${title} ⇩</h2><div class="cards">${cards}</div></section>`).join('')}`;
 }
 
 function notFoundView(){
@@ -354,5 +362,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a659dcbce98cfea1',t:'MTc5NjU0NTEzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a659dcbce98cfea1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a659e47b6df67eae',t:'MTc5NjU0NTQ0OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a659e47b6df67eae',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
