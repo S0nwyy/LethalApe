@@ -135,15 +135,17 @@ a { color: inherit; }
 .step-detail b { color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .step-body, .step-head .chev { transition: none; } }
 
-.quiz-layer { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; flex-direction: column; align-items: stretch; padding: 24px; }
+.quiz-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; overflow: hidden; text-align: center; }
 .quiz-quit { position: absolute; top: 18px; right: 18px; }
-.quiz-count { margin: auto; font-size: clamp(90px, 20vw, 170px); font-weight: 700; color: var(--red); }
-.quiz-top { margin-top: 10vh; text-align: center; display: grid; gap: 12px; justify-items: center; }
-.quiz-top h2 { margin: 0; font-size: clamp(22px, 4.5vw, 34px); font-weight: 600; }
+.quiz-logo { max-width: min(420px, 70vw); max-height: 32vh; border: 1px solid var(--line-2); border-radius: var(--r); margin-bottom: 10px; }
+.quiz-count { font-size: clamp(90px, 20vw, 170px); font-weight: 700; color: var(--red); line-height: 1.1; }
+.quiz-top { display: grid; gap: 14px; justify-items: center; margin-bottom: 30px; }
+.quiz-top h2 { margin: 0; font-size: clamp(22px, 4.5vw, 34px); font-weight: 600; line-height: 1.25; }
 .quiz-top p { margin: 0; }
-.quiz-answers { margin-top: auto; margin-bottom: 8vh; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 640px; width: 100%; align-self: center; }
+.quiz-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(680px, 100%); }
+.quiz-answers.two { width: min(420px, 100%); }
 @media (max-width: 560px) { .quiz-answers { grid-template-columns: 1fr; } }
-.ans { min-height: 56px; font-size: 15px; }
+.ans { min-height: 60px; font-size: 15px; justify-content: center; }
 .ans.ok, .ans.ok:hover { background: var(--green-bg); border-color: var(--green); color: #b5ecc5; }
 .ans.bad, .ans.bad:hover { background: #2a1215; border-color: var(--red); color: var(--red-hi); }
 .site-foot { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -279,7 +281,7 @@ const QUIZ = [
   { q: "What is the owner's name?", a: ['Monke Dev', 'Dev Monke', 'Ape Studios', 'Monke Games'] },
   { q: 'When was Lethal Ape published?', a: ['Feb 18, 2026', 'Jan 6, 2026', 'Mar 3, 2026', 'Dec 25, 2025'] },
   { q: "What's the new Christmas monster called?", a: ['Krampus', 'Santa Monke', 'Frostbite', 'Elf Ape'] },
-  { q: 'Do you like to play Lethal Ape?', a: ['True', 'False'] },
+  { q: 'Do you like to play Lethal Ape?', a: ['True', 'False'], tf: true },
   { q: 'What does L.A. stand for?', a: ['Lethal Ape', 'Large Ape', 'Little Ape', 'Lethal Atom'] },
 ];
 
@@ -318,10 +320,10 @@ function startQuiz(){
   document.addEventListener('fullscreenchange', onFs);
   const showQ = () => {
     const item = QUIZ[idx];
-    const opts = shuffle(item.a.map((t, i) => ({ t, ok: i === 0 })));
+    const opts = item.tf ? item.a.map((t, i) => ({ t, ok: i === 0 })) : shuffle(item.a.map((t, i) => ({ t, ok: i === 0 })));
     layer.innerHTML = `<button class="btn ghost small quiz-quit" type="button">quit</button>
       <div class="quiz-top"><div class="label">Question ${idx + 1} of ${QUIZ.length}</div><h2>${item.q}</h2></div>
-      <div class="quiz-answers">${opts.map(o => `<button class="btn ans" type="button" data-ok="${o.ok ? 1 : 0}">${o.t}</button>`).join('')}</div>`;
+      <div class="quiz-answers${item.tf ? ' two' : ''}">${opts.map(o => `<button class="btn ans" type="button" data-ok="${o.ok ? 1 : 0}">${o.t}</button>`).join('')}</div>`;
     layer.querySelector('.quiz-quit').addEventListener('click', quit);
     layer.querySelectorAll('.ans').forEach(b => b.addEventListener('click', () => {
       const good = b.dataset.ok === '1';
@@ -341,7 +343,8 @@ function startQuiz(){
     layer.querySelector('#quiz-exit').addEventListener('click', quit);
   };
   let n = 3;
-  layer.innerHTML = `<button class="btn ghost small quiz-quit" type="button">quit</button><div class="quiz-count">3</div>`;
+  layer.innerHTML = `<button class="btn ghost small quiz-quit" type="button">quit</button>
+    <img class="quiz-logo" src="${QUIZ_IMG}" alt="The Lethal Ape logo"><div class="quiz-count">3</div>`;
   layer.querySelector('.quiz-quit').addEventListener('click', quit);
   const tick = () => {
     if (!layer.isConnected) return;
@@ -513,5 +516,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65ab9403df546d6',t:'MTc5NjU1NDE2Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65ab9403df546d6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65ac2683d63e034',t:'MTc5NjU1NDUzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65ac2683d63e034',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
