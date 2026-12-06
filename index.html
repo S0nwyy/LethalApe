@@ -78,8 +78,6 @@ a { color: inherit; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .wordmark .cursor { animation: none; } }
 .site-tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
-.site-tools { display: flex; align-items: center; gap: 12px; }
-.music-btn.off { opacity: .45; }
 
 .hero { margin-bottom: 28px; }
 .hero h1 { margin: 8px 0 10px; font-size: clamp(24px, 5vw, 32px); line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
@@ -148,6 +146,7 @@ a { color: inherit; }
 .quiz-answers.two { width: min(420px, 100%); }
 @media (max-width: 560px) { .quiz-answers { grid-template-columns: 1fr; } }
 .ans { min-height: 60px; font-size: 15px; justify-content: center; }
+.cd-time { color: var(--red); font-weight: 600; }
 .ans.ok, .ans.ok:hover { background: var(--green-bg); border-color: var(--green); color: #b5ecc5; }
 .ans.bad, .ans.bad:hover { background: #2a1215; border-color: var(--red); color: var(--red-hi); }
 .site-foot { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -299,28 +298,139 @@ function shuffle(arr){
   return a;
 }
 
+const QUIZ_COOLDOWN_MS = 5 * 60 * 60 * 1000;
+let quizCdTimer = null;
+let idbCache = null;
+let idbPromise = null;
+
+function deviceKey(){
+  let c = '';
+  try {
+    const cv = document.createElement('canvas');
+    const cx = cv.getContext('2d');
+    cx.textBaseline = 'top';
+    cx.font = '14px monospace';
+    cx.fillText('lethalape::v1', 2, 2);
+    c = cv.toDataURL();
+  } catch {}
+  const raw = [navigator.userAgent, navigator.language, screen.width + 'x' + screen.height + 'x' + screen.colorDepth, (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), c].join('|');
+  let h = 0;
+  for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) >>> 0;
+  return 'k' + h.toString(36);
+}
+
+function idbGet(key){
+  return new Promise(res => {
+    try {
+      const rq = indexedDB.open('la-quiz', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('cd');
+      rq.onsuccess = () => {
+        try {
+          const st = rq.result.transaction('cd').objectStore('cd').get(key);
+          st.onsuccess = () => res(st.result || null);
+          st.onerror = () => res(null);
+        } catch { res(null); }
+      };
+      rq.onerror = () => res(null);
+    } catch { res(null); }
+  });
+}
+
+function idbSet(key, val){
+  try {
+    const rq = indexedDB.open('la-quiz', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('cd');
+    rq.onsuccess = () => {
+      try { rq.result.transaction('cd', 'readwrite').objectStore('cd').put(val, key); } catch {}
+    };
+  } catch {}
+}
+
+function readLockRec(){
+  const k = deviceKey();
+  let best = null;
+  const consider = rec => { if (rec && rec.at && (!best || rec.at > best.at)) best = rec; };
+  try { consider(JSON.parse(localStorage.getItem('la.quizcd.' + k) || 'null')); } catch {}
+  const m = document.cookie.match(new RegExp('(?:^|;\\s*)laquizcd_' + k + '=(\\d+)'));
+  if (m) consider({ at: Number(m[1]) });
+  if (idbCache) consider(idbCache);
+  if (best && Date.now() - best.at < QUIZ_COOLDOWN_MS) return best;
+  return null;
+}
+
+function writeLockRec(score, total){
+  const k = deviceKey();
+  const rec = { at: Date.now(), score, total };
+  try { localStorage.setItem('la.quizcd.' + k, JSON.stringify(rec)); } catch {}
+  try { document.cookie = 'laquizcd_' + k + '=' + rec.at + '; Path=/; Max-Age=2592000; SameSite=Lax'; } catch {}
+  idbSet(k, rec);
+}
+
+function quizLocked(){ return !!readLockRec(); }
+
+function fmtRemaining(ms){
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h + 'h ' + String(m).padStart(2, '0') + 'm ' + String(ss).padStart(2, '0') + 's';
+}
+
 function quizView(){
-  return `
-  <section class="hero">
+  const lock = readLockRec();
+  const wasLocked = !!lock;
+  const header = `
     <div class="label"><a class="dim" href="#/">&larr; Helper</a></div>
     <h1>Lethal Ape Quiz</h1>
-    <span class="state open">Quiz &middot; ${QUIZ.length} questions</span>
-  </section>
+    <span class="state open">Quiz &middot; ${QUIZ.length} questions</span>`;
+  const img = `<figure class="shot"><img src="${QUIZ_IMG}" alt="The Lethal Ape logo"><figcaption>The game.</figcaption></figure>`;
+
+  if (lock){
+    const left = lock.at + QUIZ_COOLDOWN_MS - Date.now();
+    quizCdTimer = setInterval(() => {
+      const el = document.getElementById('cd-time');
+      if (!el){ clearInterval(quizCdTimer); quizCdTimer = null; return; }
+      const ms = lock.at + QUIZ_COOLDOWN_MS - Date.now();
+      if (ms <= 0){ clearInterval(quizCdTimer); quizCdTimer = null; render(); }
+      else el.textContent = fmtRemaining(ms);
+    }, 1000);
+    return `
+  <section class="hero">${header}</section>
   <section class="section">
-    <figure class="shot"><img src="${QUIZ_IMG}" alt="The Lethal Ape logo"><figcaption>The game.</figcaption></figure>
-    <div class="box" style="margin-top:12px"><p class="dim">How much do you know about Lethal Ape? Nine questions, your score at the end. The quiz runs fullscreen — press start when you're ready.</p></div>
+    ${img}
+    <div class="box" style="margin-top:12px"><p class="dim">You already finished the quiz — your score: <b style="color:var(--text)">${lock.score} / ${lock.total}</b>.</p>
+    <p class="dim" style="margin-top:10px"><b>Note:</b> you can try again in <span class="cd-time" id="cd-time">${fmtRemaining(left)}</span>. the timer keeps running even if you close the page.</p></div>
+  </section>
+  <p><span class="btn" aria-disabled="true">Start</span></p>`;
+  }
+
+  idbPromise = idbPromise || idbGet(deviceKey());
+  idbPromise.then(rec => {
+    if (!rec) return;
+    idbCache = rec;
+    if (!wasLocked && quizLocked()) render();
+  });
+
+  return `
+  <section class="hero">${header}</section>
+  <section class="section">
+    ${img}
+    <div class="box" style="margin-top:12px"><p class="dim">How much do you know about Lethal Ape? Nine questions, your score at the end. The quiz runs fullscreen — press start when you're ready. After finishing you need to wait 5 hours before trying again.</p></div>
   </section>
   <p><button class="btn primary" id="start-quiz" type="button">Start</button></p>`;
 }
 
 function startQuiz(){
+  if (quizLocked()) return;
   try { document.documentElement.requestFullscreen().catch(() => {}); } catch {}
   let idx = 0, score = 0;
   const layer = document.createElement('div');
   layer.id = 'quiz-layer';
   layer.className = 'quiz-layer';
   document.body.appendChild(layer);
-  const cleanup = () => { document.removeEventListener('fullscreenchange', onFs); layer.remove(); };
+  const cleanup = () => {
+    document.removeEventListener('fullscreenchange', onFs);
+    layer.remove();
+    if ((location.hash || '#/') === '#/quiz') render();
+  };
   const quit = () => { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} cleanup(); };
   const onFs = () => { if (!document.fullscreenElement) cleanup(); };
   document.addEventListener('fullscreenchange', onFs);
@@ -341,11 +451,11 @@ function startQuiz(){
   };
   const showEnd = () => {
     const line = score === QUIZ.length ? 'flawless. you know your ape.' : score >= 6 ? 'solid. almost flawless.' : score >= 3 ? 'halfway there.' : 'go play some more and come back.';
+    writeLockRec(score, QUIZ.length);
     layer.innerHTML = `<button class="btn ghost small quiz-quit" type="button">quit</button>
-      <div class="quiz-top"><div class="label">Quiz complete</div><h2>${score} / ${QUIZ.length}</h2><p class="dim">${line}</p></div>
-      <div class="quiz-answers"><button class="btn primary" id="quiz-again" type="button">Try again</button><button class="btn" id="quiz-exit" type="button">Exit</button></div>`;
+      <div class="quiz-top"><div class="label">Quiz complete</div><h2>${score} / ${QUIZ.length}</h2><p class="dim">${line}</p><p class="dim">you can try again in 5 hours — the timer keeps running even after you leave this page.</p></div>
+      <div class="quiz-answers"><button class="btn primary" id="quiz-exit" type="button">Exit</button></div>`;
     layer.querySelector('.quiz-quit').addEventListener('click', quit);
-    layer.querySelector('#quiz-again').addEventListener('click', () => { cleanup(); startQuiz(); });
     layer.querySelector('#quiz-exit').addEventListener('click', quit);
   };
   let n = 3;
@@ -361,45 +471,6 @@ function startQuiz(){
   };
   setTimeout(tick, 800);
 }
-
-const BGM_SRC = '';
-let bgm = null, bgmOk = true, bgmOn = true;
-try { bgmOn = localStorage.getItem('la.bgm') !== 'off'; } catch {}
-function ensureBgm(){
-  if (bgm || !bgmOk) return;
-  try {
-    bgm = new Audio(BGM_SRC || 'background-music.mp3');
-    bgm.loop = true;
-    bgm.volume = .35;
-    bgm.addEventListener('error', () => { bgmOk = false; syncMusicBtn(); });
-  } catch { bgmOk = false; }
-}
-function tryStartBgm(){
-  if (!bgmOk || !bgmOn) return;
-  ensureBgm();
-  if (!bgm) return;
-  const p = bgm.play();
-  if (p && p.catch) p.catch(() => {});
-}
-function syncMusicBtn(){
-  const b = document.getElementById('music-btn');
-  if (!b) return;
-  if (!bgmOk){ b.hidden = true; return; }
-  b.classList.toggle('off', !bgmOn);
-  b.setAttribute('aria-pressed', bgmOn ? 'true' : 'false');
-  b.title = bgmOn ? 'music: on' : 'music: off';
-}
-function toggleBgm(){
-  bgmOn = !bgmOn;
-  try { localStorage.setItem('la.bgm', bgmOn ? 'on' : 'off'); } catch {}
-  if (bgmOn) tryStartBgm();
-  else if (bgm) bgm.pause();
-  syncMusicBtn();
-}
-document.addEventListener('click', e => {
-  if (e.target && e.target.closest && e.target.closest('#music-btn')) return;
-  tryStartBgm();
-});
 
 function homeView(){
   const groups = [
@@ -518,10 +589,7 @@ function frame(content){
       <a class="home" href="#/" aria-label="Lethal Ape Helper home">
         <span class="wordmark">LETHAL APE HELPER<i class="cursor" aria-hidden="true"></i></span>
       </a>
-      <span class="site-tools">
-        <button class="btn ghost small music-btn" id="music-btn" type="button" aria-pressed="true" title="music: on">&#9834; music</button>
-        <span class="site-tag">troubleshooting</span>
-      </span>
+      <span class="site-tag">troubleshooting</span>
     </header>
     <main>${content}</main>
     <footer class="site-foot">
@@ -532,6 +600,7 @@ function frame(content){
 }
 
 function render(){
+  if (quizCdTimer){ clearInterval(quizCdTimer); quizCdTimer = null; }
   const h = location.hash || '#/';
   let content;
   if (h === '#/' || h === '#') content = homeView();
@@ -551,9 +620,6 @@ function render(){
   if (qLayer) qLayer.remove();
   const startBtn = document.getElementById('start-quiz');
   if (startBtn) startBtn.addEventListener('click', startQuiz);
-  const musicBtn = document.getElementById('music-btn');
-  if (musicBtn && !musicBtn.dataset.wired){ musicBtn.dataset.wired = '1'; musicBtn.addEventListener('click', toggleBgm); }
-  syncMusicBtn();
   document.querySelectorAll('.step-head').forEach(b => {
     b.addEventListener('click', () => {
       const st = b.closest('.step');
@@ -567,5 +633,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65aee146840ad29',t:'MTc5NjU1NjMyNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65aee146840ad29',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a65afcffab4c29ae',t:'MTc5NjU1NjkzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a65afcffab4c29ae',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
