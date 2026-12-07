@@ -185,6 +185,7 @@ const FIXES = {
       { t: 'Restart the headset', d: 'Hold the power button until the menu appears and select <b>Restart</b>. Let the headset start up fully before launching the game.' },
       { t: 'Use a VPN', d: 'Some internet providers block parts of the sign-in servers. If you have a VPN available, connect to a server in a nearby country, start the game, and disconnect the VPN once you are signed in.' },
     ],
+    note: 'If none of these methods work, you will need to wait until the dev fixes it.',
   },
   flicker: {
     title: 'Flickering when Playing',
@@ -248,7 +249,7 @@ const FIXES = {
     title: 'How do I get Monsters?',
     chip: ['open', 'in game'],
     img: { src: MONSTERS_IMG, alt: 'The monster store in game', cap: 'The monster store.' },
-    info: 'The monsters are in the <b>BTM (Be The Monster)</b> gamemode. When you spawn in, turn slightly right and walk into that room. You will see a black wall — jump through it and you are done. Once you are through, turn left and you can try out the monsters.',
+    info: 'The monsters are in the <b>BTM (Be The Monster)</b> gamemode. When you spawn in, turn slightly right and walk into the room — there it is. If you go forward in that room, you can test the monsters.',
     extra: { t: 'How do I equip the monster I bought?', d: 'Go back to where you spawned and find the locker. Click on <b>Monsters</b> there and you can equip any monster you have bought.' },
   },
   report: {
@@ -295,7 +296,7 @@ function fixView(key){
   <section class="section">
     <h2>How to fix:</h2>
     <ol class="steps">${f.steps.map(stepHTML).join('')}</ol>
-  </section>`;
+  </section>${f.note ? `<section class="section"><div class="box"><p class="dim"><b>Note:</b> ${f.note}</p></div></section>` : ''}`;
   return `
   <section class="hero">
     <div class="label"><a class="dim" href="#/">&larr; Helper</a></div>
@@ -700,5 +701,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66638ce4f6a92b7',t:'MTc5NjY3NDczMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66638ce4f6a92b7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
