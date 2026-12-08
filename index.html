@@ -104,6 +104,11 @@ a { color: inherit; }
 .state.open::before { background: var(--green); box-shadow: 0 0 0 3px rgba(76, 177, 106, .18); }
 .state.closed::before { background: var(--faint); }
 
+.rank-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.rank-row { display: flex; align-items: baseline; gap: 14px; justify-content: space-between; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--bg); }
+.rank-name { font-weight: 700; letter-spacing: .04em; }
+.rank-desc { font-size: 13px; }
+
 .box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
 .box p { margin: 0; }
 .section { margin-bottom: 36px; }
@@ -236,6 +241,11 @@ const FIXES = {
     img: { src: SALVAGE_IMG, alt: 'The Tech Tree board in game, showing the salvage total', cap: 'The Tech Tree board — the yellow number is your salvage.' },
     info: 'Salvage is the currency in BTM (Be The Monster). You use it to buy potions, gear and other items at the <b>Tech Tree</b> board, and then use them during your rounds. You buy them with salvage every round — each round you can pick what you want again. The yellow number on the board is your current salvage total.',
   },
+  ranks: {
+    title: 'All Ranks',
+    chip: ['open', 'btm ranks'],
+    info: 'The rank list for BTM (Be The Monster) will live on this page — every rank from Bronze I and up, each shown in its own color. The full list is not final yet, so there is nothing here for now. This page gets filled in as soon as every rank is confirmed.',
+  },
   gold: {
     title: 'How to check your Gold',
     chip: ['open', 'in game'],
@@ -294,8 +304,9 @@ function stepHTML(s, i, mark){
 function fixView(key){
   const f = FIXES[key];
   const img = f.img ? `<figure class="shot"><img src="${f.img.src}" alt="${f.img.alt}"><figcaption>${f.img.cap}</figcaption></figure>` : '';
+  const ranks = f.ranksList ? `<div class="rank-list">${f.ranksList.map(r => `<div class="rank-row"><span class="rank-name" style="color:${r.c}">${r.n}</span>${r.d ? `<span class="rank-desc dim">${r.d}</span>` : ''}</div>`).join('')}</div>` : '';
   const body = f.info
-    ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
+    ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${ranks}${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
     : `
   <section class="section">
     <h2>What's happening</h2>
@@ -625,6 +636,13 @@ function homeView(){
         <p>the currency of BTM — buy potions and gear with it and use them in your rounds.</p>
         <div class="spacer"></div>
         <a class="btn primary" href="#/salvage">Open</a>
+      </article>
+      <article class="card">
+        <span class="state open">BTM ranks</span>
+        <h2>All Ranks</h2>
+        <p>every rank in BTM will be listed here — bronze and up, each in its own color. the full list isn't final yet.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/ranks">Open</a>
       </article>`],
     ['Other', `
       <article class="card">
@@ -698,6 +716,7 @@ function render(){
   else if (h === '#/buy') content = fixView('buy');
   else if (h === '#/sandbox') content = fixView('sandbox');
   else if (h === '#/salvage') content = fixView('salvage');
+  else if (h === '#/ranks') content = fixView('ranks');
   else if (h === '#/quiz') content = quizView();
   else if (h === '#/report') content = fixView('report');
   else if (h === '#/link') content = fixView('link');
@@ -720,5 +739,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66ca26e1fc292b7',t:'MTc5Njc0MTk3Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66ca26e1fc292b7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66ce183edd8350a',t:'MTc5Njc0NDU1Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66ce183edd8350a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
