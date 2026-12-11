@@ -293,7 +293,35 @@ const FIXES = {
   ranks: {
     title: 'All Ranks',
     chip: ['open', 'btm ranks'],
-    info: 'The rank list for BTM (Be The Monster) will live on this page — every rank from Bronze I and up, each shown in its own color. The full list is not final yet, so there is nothing here for now. This page gets filled in as soon as every rank is confirmed.',
+    info: 'The rank list for BTM (Be The Monster) — every rank shown in its own color, starting from the lowest. More ranks get added to this page as soon as they are confirmed.',
+    ranksList: [
+      { n: 'Rookie', c: '#6e7280' },
+      { n: 'Bronze I', c: '#b0703c' },
+      { n: 'Bronze II', c: '#b0703c' },
+      { n: 'Bronze III', c: '#b0703c' },
+      { n: 'Silver I', c: '#c9cdd4' },
+      { n: 'Silver II', c: '#c9cdd4' },
+      { n: 'Silver III', c: '#c9cdd4' },
+      { n: 'Gold I', c: '#d4af37' },
+      { n: 'Gold II', c: '#d4af37' },
+      { n: 'Gold III', c: '#d4af37' },
+      { n: 'Platinum I', c: '#5fc9c4' },
+      { n: 'Platinum II', c: '#5fc9c4' },
+      { n: 'Platinum III', c: '#5fc9c4' },
+      { n: 'Diamond I', c: '#7ec8f2' },
+      { n: 'Diamond II', c: '#7ec8f2' },
+      { n: 'Diamond III', c: '#7ec8f2' },
+      { n: 'Master I', c: '#e08b3f' },
+      { n: 'Master II', c: '#e08b3f' },
+      { n: 'Master III', c: '#e08b3f' },
+      { n: 'Elite I', c: '#f26bb8' },
+      { n: 'Elite II', c: '#f26bb8' },
+      { n: 'Elite III', c: '#f26bb8' },
+      { n: 'Legend I', c: '#ffd94a' },
+      { n: 'Legend II', c: '#ffd94a' },
+      { n: 'Legend III', c: '#ffd94a' },
+      { n: 'Champion', c: '#e5484d' },
+    ],
   },
   gold: {
     title: 'How to check your Gold',
@@ -689,7 +717,7 @@ function homeView(){
       <article class="card">
         <span class="state open">BTM ranks</span>
         <h2>All Ranks</h2>
-        <p>every rank in BTM will be listed here — bronze and up, each in its own color. the full list isn't final yet.</p>
+        <p>every rank in BTM listed here, each in its own color — starting with rookie. more ranks get added as they're confirmed.</p>
         <div class="spacer"></div>
         <a class="btn primary" href="#/ranks">Open</a>
       </article>
@@ -839,5 +867,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67ce1435bd132d7',t:'MTc5NjkxMjMxNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67ce1435bd132d7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68571d02b596c90',t:'MTc5NzAwMjEyNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68571d02b596c90',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
