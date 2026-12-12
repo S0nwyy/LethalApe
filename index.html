@@ -111,6 +111,10 @@ a { color: inherit; }
 .rank-name { font-weight: 700; letter-spacing: .04em; }
 .rank-desc { font-size: 13px; }
 
+.advent-cd { margin-top: 14px; font-size: 16px; color: var(--dim); }
+#advent-cd { font-size: 16px; font-weight: 700; letter-spacing: .06em; color: var(--text); }
+#advent-local { color: var(--dim); }
+
 .mon-row { display: flex; align-items: stretch; gap: 12px; margin-top: 16px; }
 .mon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; flex: 1; align-content: start; }
 @media (max-width: 640px) { .mon-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -301,7 +305,8 @@ const FIXES = {
     title: 'How to claim Advent Calendar',
     chip: ['open', 'christmas event'],
     img: { src: ADVENT_GIF, alt: 'Walking to the Advent Calendar entrance in the lobby', cap: 'The ADVENT CALENDAR entrance in the lobby.' },
-    info: 'The Advent Calendar is in the lobby — walk over to the ADVENT CALENDAR entrance (shown here) and grab your reward while the christmas event is on.',
+    info: 'The Advent Calendar is in the lobby — walk over to the ADVENT CALENDAR entrance (shown here) and grab your reward while the christmas event is on. A new reward unlocks every day at 12:00 UTC.',
+    countdown: true,
   },
   ranks: {
     title: 'All Ranks',
@@ -396,7 +401,7 @@ function fixView(key){
   const img = f.img ? `<figure class="shot"><img src="${f.img.src}" alt="${f.img.alt}"><figcaption>${f.img.cap}</figcaption></figure>` : '';
   const ranks = f.ranksList ? `<div class="rank-list">${f.ranksList.map(r => `<div class="rank-row"><span class="rank-name" style="color:${r.c}">${r.n}</span>${r.d ? `<span class="rank-desc dim">${r.d}</span>` : ''}</div>`).join('')}</div>` : '';
   const body = f.info
-    ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${ranks}${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
+    ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${ranks}${f.countdown ? `<div class="advent-cd">Next Reward in: <b id="advent-cd">--:--:--</b> <span id="advent-local"></span></div>` : ''}${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
     : `
   <section class="section">
     <h2>What's happening</h2>
@@ -843,8 +848,38 @@ function galleryView(){
   <p><a class="btn" href="#/">Back to all problems</a></p>`;
 }
 
+function adventNextNoonUTC(){
+  const now = Date.now();
+  const next = new Date();
+  next.setUTCHours(12, 0, 0, 0);
+  if (next.getTime() <= now) next.setUTCDate(next.getUTCDate() + 1);
+  return next.getTime();
+}
+function fmtHMS(ms){
+  const t = Math.max(0, Math.floor(ms / 1000));
+  return String(Math.floor(t / 3600)).padStart(2, '0') + ':' + String(Math.floor((t % 3600) / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+function startAdventCd(){
+  const el = document.getElementById('advent-cd');
+  if (!el) return;
+  const tick = () => {
+    const target = adventNextNoonUTC();
+    el.textContent = fmtHMS(target - Date.now());
+    const loc = document.getElementById('advent-local');
+    if (loc) {
+      const d = new Date(target);
+      loc.textContent = '| ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+  };
+  tick();
+  adventCdTimer = setInterval(tick, 1000);
+}
+
+let adventCdTimer = null;
+
 function render(){
   if (quizCdTimer){ clearInterval(quizCdTimer); quizCdTimer = null; }
+  if (adventCdTimer){ clearInterval(adventCdTimer); adventCdTimer = null; }
   const h = location.hash || '#/';
   let content;
   if (h === '#/' || h === '#') content = homeView();
@@ -879,6 +914,7 @@ function render(){
       b.setAttribute('aria-expanded', String(open));
     });
   });
+  startAdventCd();
   const monPrev = document.getElementById('mon-prev');
   const monNext = document.getElementById('mon-next');
   if (monPrev) monPrev.addEventListener('click', () => { monPage--; monUpdate(); });
@@ -890,5 +926,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a687c2f6f900563b',t:'MTc5NzAyNjQyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a687c2f6f900563b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68ee453e8d2840e',t:'MTc5NzEwMTE4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68ee453e8d2840e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
