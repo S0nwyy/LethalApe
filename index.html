@@ -111,7 +111,8 @@ a { color: inherit; }
 .rank-name { font-weight: 700; letter-spacing: .04em; }
 .rank-desc { font-size: 13px; }
 
-.advent-cd { margin-top: 14px; font-size: 16px; color: var(--dim); }
+.advent-cd { margin-top: 14px; font-size: 16px; color: var(--dim); transition: opacity .4s ease; }
+.advent-cd.cd-hide { opacity: 0; }
 #advent-cd { font-size: 16px; font-weight: 700; letter-spacing: .06em; color: var(--text); }
 #advent-local { color: var(--dim); }
 
@@ -280,8 +281,9 @@ const FIXES = {
     chip: ['open', 'mod applications'],
     img: { src: MOD_IMG, alt: 'The staff only door in the lobby', cap: 'The staff-only room.' },
     info: 'Mod applications are now <b>officially open</b>! You apply on the <a href="https://lethalape-apply.monkedevltd.workers.dev/" target="_blank" rel="noopener">Website</a> — and follow the <a href="https://discord.com/channels/1358178760691679333/1423697115548225590" target="_blank" rel="noopener">Announcements</a> channel so you don\'t miss any updates.',
-    note: 'Never ask for moderator — asking for it can get you timed out. Apply through the website instead.',
+    note: 'Never ask for moderator — asking for it might lower your chances of becoming a moderator. Apply through the website instead.',
     reqs: ['Being active', 'Being helpful', 'Level 15 or above in the discord'],
+    countdown: 'mod',
   },
   sandbox: {
     title: 'Sandbox',
@@ -401,7 +403,7 @@ function fixView(key){
   const img = f.img ? `<figure class="shot"><img src="${f.img.src}" alt="${f.img.alt}"><figcaption>${f.img.cap}</figcaption></figure>` : '';
   const ranks = f.ranksList ? `<div class="rank-list">${f.ranksList.map(r => `<div class="rank-row"><span class="rank-name" style="color:${r.c}">${r.n}</span>${r.d ? `<span class="rank-desc dim">${r.d}</span>` : ''}</div>`).join('')}</div>` : '';
   const body = f.info
-    ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${ranks}${f.countdown ? `<div class="advent-cd">Next Reward in: <b id="advent-cd">--:--:--</b> <span id="advent-local"></span></div>` : ''}${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
+    ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${ranks}${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}${f.countdown === true ? `<div class="advent-cd">Next Reward in: <b id="advent-cd">--:--:--</b> <span id="advent-local"></span></div>` : ''}${f.countdown === 'mod' ? `<div class="advent-cd">Applications close in: <b id="mod-cd">--:--:--</b> <span id="mod-local"></span></div>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
     : `
   <section class="section">
     <h2>What's happening</h2>
@@ -877,9 +879,46 @@ function startAdventCd(){
 
 let adventCdTimer = null;
 
+let MOD_CD_TARGET = Date.UTC(2026, 11, 17, 12, 0, 0);
+let modCdTimer = null;
+function fmtDHMS(ms){
+  const t = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+  const p = n => String(n).padStart(2, '0');
+  return (d > 0 ? p(d) + ':' : '') + p(h) + ':' + p(m) + ':' + p(sec);
+}
+function startModCd(){
+  const el = document.getElementById('mod-cd');
+  if (!el) return;
+  const line = el.closest('.advent-cd');
+  const target = MOD_CD_TARGET;
+  const tick = () => {
+    const left = target - Date.now();
+    if (left <= 0){
+      if (modCdTimer){ clearInterval(modCdTimer); modCdTimer = null; }
+      line.classList.add('cd-hide');
+      setTimeout(() => {
+        if (!line.isConnected) return;
+        line.textContent = 'Closing Soon';
+        line.classList.remove('cd-hide');
+      }, 400);
+      return;
+    }
+    el.textContent = fmtDHMS(left);
+    const loc = document.getElementById('mod-local');
+    if (loc) {
+      const d = new Date(target);
+      loc.textContent = '| ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+  };
+  tick();
+  modCdTimer = setInterval(tick, 1000);
+}
+
 function render(){
   if (quizCdTimer){ clearInterval(quizCdTimer); quizCdTimer = null; }
   if (adventCdTimer){ clearInterval(adventCdTimer); adventCdTimer = null; }
+  if (modCdTimer){ clearInterval(modCdTimer); modCdTimer = null; }
   const h = location.hash || '#/';
   let content;
   if (h === '#/' || h === '#') content = homeView();
@@ -915,6 +954,7 @@ function render(){
     });
   });
   startAdventCd();
+  startModCd();
   const monPrev = document.getElementById('mon-prev');
   const monNext = document.getElementById('mon-next');
   if (monPrev) monPrev.addEventListener('click', () => { monPage--; monUpdate(); });
@@ -926,5 +966,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68f6a6d5e1add0e',t:'MTc5NzEwNjY3OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68f6a6d5e1add0e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6945b769d474214',t:'MTc5NzE1ODQ5NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6945b769d474214',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
