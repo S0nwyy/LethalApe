@@ -291,6 +291,12 @@ const FIXES = {
     img: { src: SANDBOX_IMG, alt: 'The sandbox gamemode entrance in game, showing Coming Soon', cap: 'The sandbox entrance — locked for now.' },
     info: 'Sandbox is a new gamemode that opens in <b>January or February 2027</b>. Until then it stays locked behind the "Coming Soon" board in the lobby, and this guide gets updated the moment it opens. Want to try out monsters while you wait? Check <a href="#/monsters">How do I get Monsters?</a>.',
   },
+  updated: {
+    title: 'Last Updated',
+    chip: ['open', 'game info'],
+    info: '',
+    countdown: 'up',
+  },
   buy: {
     title: 'How to buy Items',
     chip: ['open', 'in game'],
@@ -399,11 +405,12 @@ function stepHTML(s, i, mark){
 }
 
 function fixView(key){
-  const f = FIXES[key];
+  let f = FIXES[key];
+  if (key === 'updated') f = { ...f, info: upInfoText() };
   const img = f.img ? `<figure class="shot"><img src="${f.img.src}" alt="${f.img.alt}"><figcaption>${f.img.cap}</figcaption></figure>` : '';
   const ranks = f.ranksList ? `<div class="rank-list">${f.ranksList.map(r => `<div class="rank-row"><span class="rank-name" style="color:${r.c}">${r.n}</span>${r.d ? `<span class="rank-desc dim">${r.d}</span>` : ''}</div>`).join('')}</div>` : '';
   const body = f.info
-    ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${ranks}${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}${f.countdown === true ? `<div class="advent-cd">Next Reward in: <b id="advent-cd">--:--:--</b> <span id="advent-local"></span></div>` : ''}${f.countdown === 'mod' ? `<div class="advent-cd">Applications close in: <b id="mod-cd">--:--:--</b> <span id="mod-local"></span></div>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
+    ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${ranks}${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}${f.countdown === true ? `<div class="advent-cd">Next Reward in: <b id="advent-cd">--:--:--</b> <span id="advent-local"></span></div>` : ''}${f.countdown === 'mod' ? `<div class="advent-cd">Applications close in: <b id="mod-cd">--:--:--</b> <span id="mod-local"></span></div>` : ''}${f.countdown === 'up' ? `<div class="advent-cd">Last Updated: <b id="up-cd">--:--:--</b> <span id="up-local"></span></div>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
     : `
   <section class="section">
     <h2>What's happening</h2>
@@ -676,6 +683,13 @@ function homeView(){
         <p>there's a free mod menu in the game — the tutorial board walks you through it step by step.</p>
         <div class="spacer"></div>
         <a class="btn primary" href="#/freemenu">Open</a>
+      </article>
+      <article class="card">
+        <span class="state open">Game info</span>
+        <h2>Last Updated</h2>
+        <p>how long ago the game got its last update — ticking live.</p>
+        <div class="spacer"></div>
+        <a class="btn primary" href="#/updated">Open</a>
       </article>`],
     ['Beginner', `
       <article class="card">
@@ -880,7 +894,31 @@ function startAdventCd(){
 let adventCdTimer = null;
 
 let MOD_CD_TARGET = Date.UTC(2026, 11, 17, 12, 0, 0);
+const LAST_UPDATED_MS = Date.UTC(2026, 11, 13, 12, 42, 0);
 let modCdTimer = null;
+let upCdTimer = null;
+const UP_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function upInfoText(){
+  const d = new Date(LAST_UPDATED_MS);
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return 'The game was last updated <b>' + UP_MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + '</b> at ' + hh + ':' + mm + ' UTC. New updates are posted in the <a href="https://discord.com/channels/1358178760691679333/1412809759794397254" target="_blank" rel="noopener">La Updates</a> channel.';
+}
+function startUpCd(){
+  const el = document.getElementById('up-cd');
+  if (!el) return;
+  const anchor = LAST_UPDATED_MS;
+  const tick = () => {
+    el.textContent = fmtDHMS(Date.now() - anchor);
+    const loc = document.getElementById('up-local');
+    if (loc) {
+      const d = new Date(anchor);
+      loc.textContent = '| ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+  };
+  tick();
+  upCdTimer = setInterval(tick, 1000);
+}
 function fmtDHMS(ms){
   const t = Math.max(0, Math.floor(ms / 1000));
   const d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
@@ -919,6 +957,7 @@ function render(){
   if (quizCdTimer){ clearInterval(quizCdTimer); quizCdTimer = null; }
   if (adventCdTimer){ clearInterval(adventCdTimer); adventCdTimer = null; }
   if (modCdTimer){ clearInterval(modCdTimer); modCdTimer = null; }
+  if (upCdTimer){ clearInterval(upCdTimer); upCdTimer = null; }
   const h = location.hash || '#/';
   let content;
   if (h === '#/' || h === '#') content = homeView();
@@ -933,6 +972,7 @@ function render(){
   else if (h === '#/gold') content = fixView('gold');
   else if (h === '#/buy') content = fixView('buy');
   else if (h === '#/sandbox') content = fixView('sandbox');
+  else if (h === '#/updated') content = fixView('updated');
   else if (h === '#/salvage') content = fixView('salvage');
   else if (h === '#/ranks') content = fixView('ranks');
   else if (h === '#/advent') content = fixView('advent');
@@ -955,6 +995,7 @@ function render(){
   });
   startAdventCd();
   startModCd();
+  startUpCd();
   const monPrev = document.getElementById('mon-prev');
   const monNext = document.getElementById('mon-next');
   if (monPrev) monPrev.addEventListener('click', () => { monPage--; monUpdate(); });
@@ -966,5 +1007,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6945b769d474214',t:'MTc5NzE1ODQ5NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6945b769d474214',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69628bb9d84c011',t:'MTc5NzE3NzM4OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69628bb9d84c011',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
