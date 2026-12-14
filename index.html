@@ -110,6 +110,11 @@ a { color: inherit; }
 .rank-row { display: flex; align-items: baseline; gap: 14px; justify-content: space-between; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--bg); }
 .rank-name { font-weight: 700; letter-spacing: .04em; }
 .rank-desc { font-size: 13px; }
+.spoil-btn { font: inherit; font-size: 13px; color: var(--dim); background: none; border: 1px dashed var(--line); border-radius: 8px; padding: 3px 10px; cursor: pointer; transition: opacity .35s ease, transform .35s ease, color .2s ease, border-color .2s ease; }
+.spoil-btn:hover { color: var(--text); border-color: var(--dim); }
+.spoil-btn.spoil-out { opacity: 0; transform: scale(.96); pointer-events: none; }
+@keyframes spoilIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.spoil-in { animation: spoilIn .35s ease; }
 
 .advent-cd { margin-top: 14px; font-size: 16px; color: var(--dim); transition: opacity .4s ease; }
 .advent-cd.cd-hide { opacity: 0; }
@@ -320,6 +325,7 @@ const FIXES = {
       { n: 'Day 3', c: '#5fc9c4', d: '25 Research Points (BTM)' },
       { n: 'Day 4', c: '#7ec8f2', d: 'Frozen Ape (Skin)' },
     ],
+    adventDays: true,
     countdown: true,
   },
   ranks: {
@@ -410,11 +416,32 @@ function stepHTML(s, i, mark){
   </li>`;
 }
 
+const ADVENT_START_MS = Date.UTC(2026, 11, 11, 12, 0, 0);
+function adventToday(){
+  const t = Date.now();
+  return t < ADVENT_START_MS ? 0 : Math.floor((t - ADVENT_START_MS) / 86400000) + 1;
+}
+function adventRevealed(day){
+  try { return localStorage.getItem('la-advent-r' + day) === '1'; } catch { return false; }
+}
+function adventMarkRevealed(day){
+  try { localStorage.setItem('la-advent-r' + day, '1'); } catch {}
+}
+
 function fixView(key){
   let f = FIXES[key];
   if (key === 'updated') f = { ...f, info: upInfoText() };
   const img = f.img ? `<figure class="shot"><img src="${f.img.src}" alt="${f.img.alt}"><figcaption>${f.img.cap}</figcaption></figure>` : '';
-  const ranks = f.ranksList ? `<div class="rank-list">${f.ranksList.map(r => `<div class="rank-row"><span class="rank-name" style="color:${r.c}">${r.n}</span>${r.d ? `<span class="rank-desc dim">${r.d}</span>` : ''}</div>`).join('')}</div>` : '';
+  const ranks = f.ranksList ? `<div class="rank-list">${f.ranksList.map((r, i2) => {
+    const day = i2 + 1;
+    let desc = r.d ? `<span class="rank-desc dim">${r.d}</span>` : '';
+    if (f.adventDays){
+      const today = adventToday();
+      if (day === today && !adventRevealed(day)) desc = `<button class="spoil-btn" type="button" data-day="${day}">Click to Spoil</button>`;
+      else if (day > today) desc = `<span class="rank-desc dim">???</span>`;
+    }
+    return `<div class="rank-row"><span class="rank-name" style="color:${r.c}">${r.n}</span>${desc}</div>`;
+  }).join('')}</div>` : '';
   const body = f.info
     ? `<section class="section">${img}<div class="box"${f.img ? ' style="margin-top:12px"' : ''}><p class="dim">${f.info}</p>${ranks}${f.reqs ? `<p class="dim" style="margin-top:12px;margin-bottom:6px"><b>Requirements:</b></p><ul class="mod-reqs">${f.reqs.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}${f.note ? `<p class="dim" style="margin-top:10px"><b>Note:</b> ${f.note}</p>` : ''}${f.countdown === true ? `<div class="advent-cd">Next Reward in: <b id="advent-cd">--:--:--</b> <span id="advent-local"></span></div>` : ''}${f.countdown === 'mod' ? `<div class="advent-cd">Applications close in: <b id="mod-cd">--:--:--</b> <span id="mod-local"></span></div>` : ''}${f.countdown === 'up' ? `<div class="advent-cd">Last Updated: <b id="up-cd">--:--:--</b> <span id="up-local"></span></div>` : ''}</div></section>${f.extra ? `<section class="section"><ol class="steps">${stepHTML(f.extra, 0, '?')}</ol></section>` : ''}`
     : `
@@ -1002,6 +1029,21 @@ function render(){
   startAdventCd();
   startModCd();
   startUpCd();
+  document.querySelectorAll('.spoil-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const day = Number(b.dataset.day);
+      adventMarkRevealed(day);
+      b.classList.add('spoil-out');
+      setTimeout(() => {
+        if (!b.isConnected) return;
+        const row = (FIXES.advent.ranksList || [])[day - 1];
+        const span = document.createElement('span');
+        span.className = 'rank-desc dim spoil-in';
+        span.textContent = row ? row.d : '';
+        b.replaceWith(span);
+      }, 350);
+    });
+  });
   const monPrev = document.getElementById('mon-prev');
   const monNext = document.getElementById('mon-next');
   if (monPrev) monPrev.addEventListener('click', () => { monPage--; monUpdate(); });
@@ -1013,5 +1055,5 @@ function render(){
 window.addEventListener('hashchange', render);
 render();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69d73688af4c0b7',t:'MTc5NzI1Mzg0OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69d73688af4c0b7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69d90d1b9e92387',t:'MTc5NzI1NTA1Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69d90d1b9e92387',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
