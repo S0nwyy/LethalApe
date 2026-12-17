@@ -433,6 +433,7 @@ function adventMarkRevealed(day){
 function fixView(key){
   let f = FIXES[key];
   if (key === 'updated') f = { ...f, info: upInfoText() };
+  if (key === 'mod' && modClosedNow()) f = { ...f, chip: ['closed', 'closed'], info: MOD_CLOSED_INFO };
   const img = f.img ? `<figure class="shot"><img src="${f.img.src}" alt="${f.img.alt}"><figcaption>${f.img.cap}</figcaption></figure>` : '';
   const ranks = f.ranksList ? `<div class="rank-list">${f.ranksList.map((r, i2) => {
     const day = i2 + 1;
@@ -689,9 +690,9 @@ function homeView(){
       </article>
       <article class="card">
         <img class="card-img" src="${MOD_IMG}" alt="The staff only door in the lobby">
-        <span class="state open">Mod applications</span>
+        <span class="state ${modClosedNow() ? 'closed' : 'open'}">${modClosedNow() ? 'Closed' : 'Mod applications'}</span>
         <h2>How to get Mod</h2>
-        <p>moderator applications are officially open — apply on the website.</p>
+        <p>${modClosedNow() ? "moderator applications aren't officially open — they're closed." : 'moderator applications are officially open — apply on the website.'}</p>
         <div class="spacer"></div>
         <a class="btn primary" href="#/mod">Open</a>
       </article>
@@ -929,6 +930,8 @@ function startAdventCd(){
 let adventCdTimer = null;
 
 let MOD_CD_TARGET = Date.UTC(2026, 11, 17, 12, 0, 0);
+const MOD_CLOSED_INFO = 'Moderator applications are <b>closed</b> right now — they\'re not officially open. Watch the <a href="https://discord.com/channels/1358178760691679333/1423697115548225590" target="_blank" rel="noopener">Announcements</a> channel to catch the next time they open.';
+function modClosedNow(){ return Date.now() >= MOD_CD_TARGET; }
 const LAST_UPDATED_MS = Date.UTC(2026, 11, 13, 12, 42, 0);
 let modCdTimer = null;
 let upCdTimer = null;
@@ -965,23 +968,41 @@ function startModCd(){
   if (!el) return;
   const line = el.closest('.advent-cd');
   const target = MOD_CD_TARGET;
+  const closedTick = () => {
+    const b = document.getElementById('mod-cd');
+    if (b) b.textContent = fmtDHMS(Date.now() - target);
+  };
+  let closed = false;
+  let firstTick = true;
+  const swapToClosed = fade => {
+    closed = true;
+    if (modCdTimer){ clearInterval(modCdTimer); modCdTimer = null; }
+    const doSwap = () => {
+      if (!line.isConnected) return;
+      line.innerHTML = 'Closed | Last Time closed: <b id="mod-cd">00:00:00</b> <span id="mod-cl-local"></span>';
+      const d2 = new Date(target);
+      const loc2 = document.getElementById('mod-cl-local');
+      if (loc2) loc2.textContent = '| ' + String(d2.getHours()).padStart(2, '0') + ':' + String(d2.getMinutes()).padStart(2, '0');
+      line.classList.remove('cd-hide');
+      closedTick();
+      modCdTimer = setInterval(closedTick, 1000);
+    };
+    if (fade){
+      line.classList.add('cd-hide');
+      setTimeout(doSwap, 400);
+    } else doSwap();
+  };
   const tick = () => {
     const left = target - Date.now();
-    if (left <= 0){
-      if (modCdTimer){ clearInterval(modCdTimer); modCdTimer = null; }
-      line.classList.add('cd-hide');
-      setTimeout(() => {
-        if (!line.isConnected) return;
-        line.textContent = 'Closing Soon';
-        line.classList.remove('cd-hide');
-      }, 400);
-      return;
-    }
-    el.textContent = fmtDHMS(left);
-    const loc = document.getElementById('mod-local');
-    if (loc) {
-      const d = new Date(target);
-      loc.textContent = '| ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (left <= 0 && !closed){ swapToClosed(!firstTick); return; }
+    firstTick = false;
+    if (!closed){
+      el.textContent = fmtDHMS(left);
+      const loc = document.getElementById('mod-local');
+      if (loc) {
+        const d = new Date(target);
+        loc.textContent = '| ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
     }
   };
   tick();
